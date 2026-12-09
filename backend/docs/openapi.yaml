@@ -1,0 +1,150 @@
+openapi: 3.0.3
+info:
+  title: Kamla Vidya Mandir School ERP API
+  version: 1.0.0
+  description: REST API for Kamla Vidya Mandir School Management System
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Local development server
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+  - bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      summary: Sign in with email and password
+      security: []
+      responses:
+        '200': { description: Authenticated with accessToken and refresh cookie }
+        '401': { description: Invalid credentials }
+  /auth/refresh:
+    post:
+      summary: Refresh access token using httpOnly refresh cookie
+      security: []
+      responses:
+        '200': { description: Fresh accessToken issued }
+  /auth/logout:
+    post:
+      summary: Revoke refresh token and clear cookie
+      responses:
+        '200': { description: Signed out }
+  /auth/me:
+    get:
+      summary: Get current authenticated user
+      responses:
+        '200': { description: User profile }
+  /auth/change-password:
+    post:
+      summary: Change current user password
+      responses:
+        '200': { description: Password updated }
+  /users:
+    get:
+      summary: List users (Super Admin, Manager)
+      responses: { '200': { description: Paginated users } }
+    post:
+      summary: Create user (Manager restricted to Accountant/Teacher)
+      responses: { '201': { description: User created }, '403': { description: Forbidden } }
+  /users/{id}:
+    patch:
+      summary: Update user (Manager restricted from Super Admin/Manager)
+      responses: { '200': { description: User updated }, '403': { description: Forbidden } }
+    delete:
+      summary: Soft delete user
+      responses: { '200': { description: User deleted } }
+  /academics/academic-years:
+    get: { summary: List academic years, responses: { '200': { description: OK } } }
+    post: { summary: Create academic year, responses: { '201': { description: Created } } }
+  /academics/classes:
+    get: { summary: List classes and sections, responses: { '200': { description: OK } } }
+    post: { summary: Create class, responses: { '201': { description: Created } } }
+  /academics/subjects:
+    get: { summary: List subjects, responses: { '200': { description: OK } } }
+    post: { summary: Create subject, responses: { '201': { description: Created } } }
+  /students:
+    get: { summary: List students with filters, responses: { '200': { description: OK } } }
+    post: { summary: Admit student (multipart photo supported), responses: { '201': { description: Created } } }
+  /students/summary:
+    get: { summary: Student strength summary, responses: { '200': { description: OK } } }
+  /students/import:
+    post: { summary: Bulk import students from CSV/Excel, responses: { '200': { description: Imported } } }
+  /students/export:
+    get: { summary: Export students to Excel, responses: { '200': { description: XLSX file } } }
+  /students/promote:
+    post: { summary: Bulk promote students, responses: { '200': { description: Promoted } } }
+  /teachers:
+    get: { summary: List teachers, responses: { '200': { description: OK } } }
+    post: { summary: Create teacher, responses: { '201': { description: Created } } }
+  /teachers/me:
+    get: { summary: Teacher own profile, responses: { '200': { description: OK } } }
+  /fees/heads:
+    get: { summary: List fee heads, responses: { '200': { description: OK } } }
+    post: { summary: Create fee head, responses: { '201': { description: Created } } }
+  /fees/structures:
+    get: { summary: List fee structures, responses: { '200': { description: OK } } }
+    post: { summary: Upsert fee structure, responses: { '200': { description: Saved } } }
+  /fees/invoices/generate:
+    post: { summary: Generate invoices for student or class, responses: { '201': { description: Generated } } }
+  /fees/payments:
+    get: { summary: List payments, responses: { '200': { description: OK } } }
+    post: { summary: Collect fee payment & issue KVM-R receipt, responses: { '201': { description: Collected } } }
+  /fees/payments/{id}/cancel:
+    post: { summary: Cancel receipt with reason, responses: { '200': { description: Cancelled } } }
+  /fees/payments/{id}/receipt:
+    get: { summary: Download PDF fee receipt, responses: { '200': { description: PDF } } }
+  /fees/defaulters:
+    get: { summary: List fee defaulters, responses: { '200': { description: OK } } }
+  /fees/students/{studentId}/ledger:
+    get: { summary: Student month-wise and year-wise fee ledger, responses: { '200': { description: OK } } }
+  /fees/reports:
+    get: { summary: Fee collection reports, responses: { '200': { description: OK } } }
+  /salary/structures:
+    get: { summary: List salary structures, responses: { '200': { description: OK } } }
+    post: { summary: Set salary structure, responses: { '201': { description: Created } } }
+  /salary/generate:
+    post: { summary: Generate monthly payroll, responses: { '201': { description: Generated } } }
+  /salary/payments:
+    get: { summary: List salary payments, responses: { '200': { description: OK } } }
+  /salary/payments/{id}/pay:
+    post: { summary: Mark salary paid, responses: { '200': { description: Paid } } }
+  /salary/payments/{id}/payslip:
+    get: { summary: Download PDF payslip, responses: { '200': { description: PDF } } }
+  /timetable/periods:
+    get: { summary: List school periods, responses: { '200': { description: OK } } }
+    post: { summary: Create period, responses: { '201': { description: Created } } }
+  /timetable/entries:
+    post: { summary: Assign timetable entry with conflict check, responses: { '201': { description: Created }, '409': { description: Conflict } } }
+  /timetable/export/pdf:
+    get: { summary: Export timetable PDF, responses: { '200': { description: PDF } } }
+  /leaves:
+    get: { summary: List leave requests, responses: { '200': { description: OK } } }
+    post: { summary: Submit leave request, responses: { '201': { description: Created } } }
+  /leaves/{id}/review:
+    patch: { summary: Approve or reject leave request, responses: { '200': { description: Reviewed } } }
+  /communications/events:
+    get: { summary: List events, responses: { '200': { description: OK } } }
+    post: { summary: Create event, responses: { '201': { description: Created } } }
+  /communications/notices:
+    get: { summary: List notices, responses: { '200': { description: OK } } }
+    post: { summary: Post notice, responses: { '201': { description: Created } } }
+  /expenses:
+    get: { summary: List expenses, responses: { '200': { description: OK } } }
+    post: { summary: Record expense, responses: { '201': { description: Created } } }
+  /expenses/accounts-summary:
+    get: { summary: Income vs expense summary and cash book, responses: { '200': { description: OK } } }
+  /dashboard/admin:
+    get: { summary: Admin/Manager dashboard stats, responses: { '200': { description: OK } } }
+  /dashboard/accountant:
+    get: { summary: Accountant dashboard stats, responses: { '200': { description: OK } } }
+  /dashboard/teacher:
+    get: { summary: Teacher portal dashboard stats, responses: { '200': { description: OK } } }
+  /settings:
+    get: { summary: Get school settings, responses: { '200': { description: OK } } }
+    put: { summary: Update school settings (Super Admin only), responses: { '200': { description: Updated } } }
+  /audit-logs:
+    get: { summary: View audit logs (Super Admin & Manager), responses: { '200': { description: OK } } }
