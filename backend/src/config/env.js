@@ -19,7 +19,9 @@ export const env = Object.freeze({
     process.env.JWT_REFRESH_SECRET || 'dev-refresh-secret-key-change-me-32-chars',
   jwtAccessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN || '15m',
   jwtRefreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
-  clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  clientUrl:
+    process.env.CLIENT_URL ||
+    'http://localhost:5173,https://kvm-erp.devs.surf',
   uploadDir: process.env.UPLOAD_DIR || 'uploads',
   loginRateLimitMax: parseIntEnv(process.env.LOGIN_RATE_LIMIT_MAX, 20),
   loginRateLimitWindowMs: parseIntEnv(

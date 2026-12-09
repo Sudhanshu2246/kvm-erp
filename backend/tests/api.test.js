@@ -263,6 +263,24 @@ describe('Kamla Vidya Mandir ERP API Tests', () => {
     expect(res.body.data.school).toBe('Kamla Vidya Mandir');
   });
 
+  test('CORS allows https://kvm-erp.devs.surf and http://kvm-erp.devs.surf origins', async () => {
+    const httpsRes = await request(app)
+      .get('/health')
+      .set('Origin', 'https://kvm-erp.devs.surf');
+    expect(httpsRes.status).toBe(200);
+    expect(httpsRes.headers['access-control-allow-origin']).toBe(
+      'https://kvm-erp.devs.surf'
+    );
+
+    const httpRes = await request(app)
+      .get('/health')
+      .set('Origin', 'http://kvm-erp.devs.surf');
+    expect(httpRes.status).toBe(200);
+    expect(httpRes.headers['access-control-allow-origin']).toBe(
+      'http://kvm-erp.devs.surf'
+    );
+  });
+
   test('Auth: POST /api/v1/auth/login issues accessToken and sets httpOnly cookie', async () => {
     const res = await request(app)
       .post('/api/v1/auth/login')
