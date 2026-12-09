@@ -32,6 +32,28 @@ function assertManagerCanManageRole(actorRole, targetRole) {
   }
 }
 
+function assertUserMutationAllowed(existing, actor, updateData = {}) {
+  if (existing.role === ROLES.SUPER_ADMIN && existing.id !== actor.id) {
+    throw new ApiError(
+      403,
+      'Other users cannot perform any action on a Super Admin account'
+    );
+  }
+
+  if (existing.id === actor.id) {
+    if (updateData.isActive === false) {
+      throw new ApiError(403, 'You cannot deactivate your own account');
+    }
+    if (
+      existing.role === ROLES.SUPER_ADMIN &&
+      updateData.role &&
+      updateData.role !== ROLES.SUPER_ADMIN
+    ) {
+      throw new ApiError(403, 'Super Admin cannot change their own role');
+    }
+  }
+}
+
 /**
  * List users with pagination and filters.
  * @param {object} query
@@ -148,6 +170,7 @@ export async function updateUser(id, data, actor, ip) {
   });
   if (!existing) throw new ApiError(404, 'User not found');
 
+  assertUserMutationAllowed(existing, actor, data);
   assertManagerCanManageRole(actor.role, existing.role);
   if (data.role) {
     assertManagerCanManageRole(actor.role, data.role);
@@ -213,13 +236,13 @@ export async function updateUser(id, data, actor, ip) {
  */
 export async function setUserStatus(id, isActive, actor, ip) {
   if (id === actor.id && !isActive) {
-    throw new ApiError(400, 'You cannot deactivate your own account');
+    throw new ApiError(403, 'You cannot deactivate your own account');
   }
   return updateUser(id, { isActive }, actor, ip);
 }
 
 /**
- * Soft-delete a user enforcing Manager restrictions.
+ * Soft-delete a user enforcing Super Admin and Manager restrictions.
  * @param {string} id
  * @param {object} actor
  * @param {string} [ip]
@@ -227,13 +250,14 @@ export async function setUserStatus(id, isActive, actor, ip) {
  */
 export async function deleteUser(id, actor, ip) {
   if (id === actor.id) {
-    throw new ApiError(400, 'You cannot delete your own account');
+    throw new ApiError(403, 'You cannot delete your own account');
   }
   const existing = await prisma.user.findFirst({
     where: { id, deletedAt: null },
   });
   if (!existing) throw new ApiError(404, 'User not found');
 
+  assertUserMutationAllowed(existing, actor);
   assertManagerCanManageRole(actor.role, existing.role);
 
   await prisma.$transaction(async (tx) => {

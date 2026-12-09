@@ -335,6 +335,69 @@ describe('Kamla Vidya Mandir ERP API Tests', () => {
     expect(res.body.data.role).toBe('ACCOUNTANT');
   });
 
+  test('Super Admin protection: Super Admin cannot delete or deactivate himself, and other users cannot act on Super Admin', async () => {
+    const adminToken = makeToken(ADMIN_ID, 'SUPER_ADMIN');
+    const managerToken = makeToken(MANAGER_ID, 'MANAGER');
+    const OTHER_ADMIN_ID = '99999999-1111-4111-8111-999999999999';
+    mockUsers[OTHER_ADMIN_ID] = {
+      id: OTHER_ADMIN_ID,
+      name: 'Other Super Admin',
+      email: 'otheradmin@kamlavidyamandir.local',
+      passwordHash,
+      role: 'SUPER_ADMIN',
+      isActive: true,
+      mustChangePassword: false,
+      deletedAt: null,
+      teacher: null,
+    };
+    const otherAdminToken = makeToken(OTHER_ADMIN_ID, 'SUPER_ADMIN');
+
+    const selfDelete = await request(app)
+      .delete(`/api/v1/users/${ADMIN_ID}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(selfDelete.status).toBe(403);
+
+    const selfStatusDeactivate = await request(app)
+      .patch(`/api/v1/users/${ADMIN_ID}/status`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ isActive: false });
+    expect(selfStatusDeactivate.status).toBe(403);
+
+    const selfPatchDeactivate = await request(app)
+      .patch(`/api/v1/users/${ADMIN_ID}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ isActive: false });
+    expect(selfPatchDeactivate.status).toBe(403);
+
+    const selfRoleDowngrade = await request(app)
+      .patch(`/api/v1/users/${ADMIN_ID}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ role: 'MANAGER' });
+    expect(selfRoleDowngrade.status).toBe(403);
+
+    const managerDeleteAdmin = await request(app)
+      .delete(`/api/v1/users/${ADMIN_ID}`)
+      .set('Authorization', `Bearer ${managerToken}`);
+    expect(managerDeleteAdmin.status).toBe(403);
+
+    const managerDeactivateAdmin = await request(app)
+      .patch(`/api/v1/users/${ADMIN_ID}/status`)
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ isActive: false });
+    expect(managerDeactivateAdmin.status).toBe(403);
+
+    const peerEditAdmin = await request(app)
+      .patch(`/api/v1/users/${ADMIN_ID}`)
+      .set('Authorization', `Bearer ${otherAdminToken}`)
+      .send({ name: 'Hijacked' });
+    expect(peerEditAdmin.status).toBe(403);
+
+    const peerDeleteAdmin = await request(app)
+      .delete(`/api/v1/users/${ADMIN_ID}`)
+      .set('Authorization', `Bearer ${otherAdminToken}`);
+    expect(peerDeleteAdmin.status).toBe(403);
+  });
+
   test('Fee Collection: Collect fee against invoice generates KVM-R receipt', async () => {
     const adminToken = makeToken(ADMIN_ID, 'SUPER_ADMIN');
     const res = await request(app)

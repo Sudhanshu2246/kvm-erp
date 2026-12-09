@@ -154,10 +154,14 @@ export function UsersPage() {
             key: 'actions',
             header: 'Actions',
             render: (r) => {
+              const isSelf = r.id === currentUser?.id;
+              const isProtectedSuperAdmin =
+                r.role === UserRole.SUPER_ADMIN && !isSelf;
               const restrictedForManager =
                 isManager &&
                 (r.role === UserRole.SUPER_ADMIN || r.role === UserRole.MANAGER);
-              if (restrictedForManager) {
+
+              if (isProtectedSuperAdmin || restrictedForManager) {
                 return <span className="text-xs text-text-muted">Protected</span>;
               }
               return (
@@ -165,42 +169,48 @@ export function UsersPage() {
                   <Button size="sm" variant="ghost" onClick={() => openEdit(r)}>
                     <FiEdit2 className="h-4 w-4" />
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={async () => {
-                      const res = await dispatch(
-                        toggleUserStatusThunk({ id: r.id, isActive: !r.isActive })
-                      );
-                      if (toggleUserStatusThunk.rejected.match(res)) {
-                        dispatch(
-                          addToast({
-                            variant: 'error',
-                            message: res.payload || 'Cannot update',
-                          })
-                        );
-                      }
-                    }}
-                  >
-                    {r.isActive ? 'Deactivate' : 'Activate'}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={async () => {
-                      const res = await dispatch(deleteUserThunk(r.id));
-                      if (deleteUserThunk.rejected.match(res)) {
-                        dispatch(
-                          addToast({
-                            variant: 'error',
-                            message: res.payload || 'Cannot delete',
-                          })
-                        );
-                      }
-                    }}
-                  >
-                    <FiTrash2 className="h-4 w-4 text-danger-600" />
-                  </Button>
+                  {!isSelf ? (
+                    <>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={async () => {
+                          const res = await dispatch(
+                            toggleUserStatusThunk({ id: r.id, isActive: !r.isActive })
+                          );
+                          if (toggleUserStatusThunk.rejected.match(res)) {
+                            dispatch(
+                              addToast({
+                                variant: 'error',
+                                message: res.payload || 'Cannot update',
+                              })
+                            );
+                          }
+                        }}
+                      >
+                        {r.isActive ? 'Deactivate' : 'Activate'}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={async () => {
+                          const res = await dispatch(deleteUserThunk(r.id));
+                          if (deleteUserThunk.rejected.match(res)) {
+                            dispatch(
+                              addToast({
+                                variant: 'error',
+                                message: res.payload || 'Cannot delete',
+                              })
+                            );
+                          }
+                        }}
+                      >
+                        <FiTrash2 className="h-4 w-4 text-danger-600" />
+                      </Button>
+                    </>
+                  ) : (
+                    <Badge variant="accent">Your Account</Badge>
+                  )}
                 </div>
               );
             },
@@ -257,6 +267,7 @@ export function UsersPage() {
           <FormField label="Role" required>
             <Select
               value={role}
+              disabled={editing?.id === currentUser?.id}
               onChange={(e) => setRole(e.target.value as UserRole)}
               options={roleOptions}
             />

@@ -29,49 +29,30 @@ async function main() {
     },
   });
 
-  // 3. Demo Users
-  const demoUsersData = [
-    {
-      name: 'Principal Rajeshwar Sharma',
-      email: 'admin@kamlavidyamandir.local',
-      password: process.env.SEED_ADMIN_PASSWORD || 'Admin@12345',
-      role: 'SUPER_ADMIN',
-    },
-    {
-      name: 'Meenakshi Verma',
-      email: 'manager@kamlavidyamandir.local',
-      password: process.env.SEED_MANAGER_PASSWORD || 'Manager@12345',
-      role: 'MANAGER',
-    },
-    {
-      name: 'Suresh Chandra Gupta',
-      email: 'accounts@kamlavidyamandir.local',
-      password: process.env.SEED_ACCOUNTANT_PASSWORD || 'Accounts@12345',
-      role: 'ACCOUNTANT',
-    },
-    {
-      name: 'Anjali Mishra',
-      email: 'teacher@kamlavidyamandir.local',
-      password: process.env.SEED_TEACHER_PASSWORD || 'Teacher@12345',
-      role: 'TEACHER',
-    },
-  ];
+  // 3. Super Admin User (sole seeded user)
+  const superAdminEmail = (process.env.SEED_ADMIN_EMAIL || 'sudhanshu080704@gmail.com')
+    .toLowerCase()
+    .trim();
+  const superAdminPassword = process.env.SEED_ADMIN_PASSWORD || 'Admin@123';
+  const passwordHash = await bcrypt.hash(superAdminPassword, BCRYPT_ROUNDS);
 
-  const usersByEmail = {};
-  for (const u of demoUsersData) {
-    const passwordHash = await bcrypt.hash(u.password, BCRYPT_ROUNDS);
-    usersByEmail[u.email] = await prisma.user.upsert({
-      where: { email: u.email },
-      update: { name: u.name, role: u.role, isActive: true },
-      create: {
-        name: u.name,
-        email: u.email,
-        passwordHash,
-        role: u.role,
-        isActive: true,
-      },
-    });
-  }
+  const superAdmin = await prisma.user.upsert({
+    where: { email: superAdminEmail },
+    update: {
+      name: 'Sudhanshu (Super Admin)',
+      passwordHash,
+      role: 'SUPER_ADMIN',
+      isActive: true,
+      deletedAt: null,
+    },
+    create: {
+      name: 'Sudhanshu (Super Admin)',
+      email: superAdminEmail,
+      passwordHash,
+      role: 'SUPER_ADMIN',
+      isActive: true,
+    },
+  });
 
   // 4. Classes (Nursery to Class 10) with sections A and B
   const classNames = [
@@ -153,7 +134,13 @@ async function main() {
     { name: 'Period 2', order: 2, startTime: '08:40', endTime: '09:20', isBreak: false },
     { name: 'Period 3', order: 3, startTime: '09:20', endTime: '10:00', isBreak: false },
     { name: 'Period 4', order: 4, startTime: '10:00', endTime: '10:40', isBreak: false },
-    { name: 'Lunch Break', order: 5, startTime: '10:40', endTime: '11:10', isBreak: true },
+    {
+      name: 'Lunch Break',
+      order: 5,
+      startTime: '10:40',
+      endTime: '11:10',
+      isBreak: true,
+    },
     { name: 'Period 5', order: 6, startTime: '11:10', endTime: '11:50', isBreak: false },
     { name: 'Period 6', order: 7, startTime: '11:50', endTime: '12:30', isBreak: false },
     { name: 'Period 7', order: 8, startTime: '12:30', endTime: '13:10', isBreak: false },
@@ -269,14 +256,13 @@ async function main() {
     leaveTypes.push(saved);
   }
 
-  // 9. 6 Teachers (first linked to demo teacher user) with salary structures
+  // 9. 6 Teachers with salary structures
   const teachersSeed = [
     {
       employeeId: 'KVM-E-2026-0001',
-      userId: usersByEmail['teacher@kamlavidyamandir.local'].id,
       name: 'Anjali Mishra',
       phone: '9811011001',
-      email: 'teacher@kamlavidyamandir.local',
+      email: 'anjali.mishra@kamlavidyamandir.local',
       address: 'B-14, Shastri Nagar, New Delhi',
       qualification: 'M.Sc. Mathematics, B.Ed.',
       designation: 'PGT Mathematics',
@@ -435,14 +421,48 @@ async function main() {
 
   // 10. 30 Sample Students
   const firstNames = [
-    'Aarav', 'Vivaan', 'Aditya', 'Vihaan', 'Arjun', 'Sai', 'Reyansh', 'Ayaan',
-    'Krishna', 'Ishaan', 'Ananya', 'Diya', 'Saanvi', 'Aadhya', 'Kiara', 'Myra',
-    'Pari', 'Ira', 'Navya', 'Riya', 'Rohan', 'Kabir', 'Pranav', 'Neha',
-    'Pooja', 'Tanvi', 'Kartik', 'Dev', 'Shruti', 'Manav',
+    'Aarav',
+    'Vivaan',
+    'Aditya',
+    'Vihaan',
+    'Arjun',
+    'Sai',
+    'Reyansh',
+    'Ayaan',
+    'Krishna',
+    'Ishaan',
+    'Ananya',
+    'Diya',
+    'Saanvi',
+    'Aadhya',
+    'Kiara',
+    'Myra',
+    'Pari',
+    'Ira',
+    'Navya',
+    'Riya',
+    'Rohan',
+    'Kabir',
+    'Pranav',
+    'Neha',
+    'Pooja',
+    'Tanvi',
+    'Kartik',
+    'Dev',
+    'Shruti',
+    'Manav',
   ];
   const lastNames = [
-    'Sharma', 'Verma', 'Gupta', 'Patel', 'Singh', 'Yadav', 'Mishra', 'Joshi',
-    'Nair', 'Agarwal',
+    'Sharma',
+    'Verma',
+    'Gupta',
+    'Patel',
+    'Singh',
+    'Yadav',
+    'Mishra',
+    'Joshi',
+    'Nair',
+    'Agarwal',
   ];
 
   const students = [];
@@ -460,7 +480,9 @@ async function main() {
       create: {
         admissionNo,
         name: `${fn} ${ln}`,
-        dob: dayjs().subtract(6 + (i % 11), 'year').toDate(),
+        dob: dayjs()
+          .subtract(6 + (i % 11), 'year')
+          .toDate(),
         gender,
         classId: cls.id,
         sectionId: sec.id,
@@ -493,10 +515,7 @@ async function main() {
             academicYearId: year.id,
             dayOfWeek: day,
             periodId: period.id,
-            OR: [
-              { classId: cls.id, sectionId: secA.id },
-              { teacherId: teacher.id },
-            ],
+            OR: [{ classId: cls.id, sectionId: secA.id }, { teacherId: teacher.id }],
           },
         });
         if (!exists) {
@@ -520,7 +539,6 @@ async function main() {
   // 12. Sample Fee Invoices & Payments for first 8 students
   const existingInvoicesCount = await prisma.feeInvoice.count();
   if (existingInvoicesCount === 0) {
-    const collector = usersByEmail['accounts@kamlavidyamandir.local'];
     for (let i = 0; i < 8; i++) {
       const st = students[i];
       const isPaid = i < 4;
@@ -560,7 +578,7 @@ async function main() {
             mode: i % 2 === 0 ? 'UPI' : 'CASH',
             reference: i % 2 === 0 ? `UPI-REF-${1000 + i}` : null,
             paidOn: dayjs().subtract(i, 'day').toDate(),
-            collectedById: collector.id,
+            collectedById: superAdmin.id,
           },
         });
       }
@@ -570,7 +588,6 @@ async function main() {
   // 13. Sample Events & Notices
   const existingEvents = await prisma.event.count();
   if (existingEvents === 0) {
-    const admin = usersByEmail['admin@kamlavidyamandir.local'];
     await prisma.event.createMany({
       data: [
         {
@@ -581,17 +598,17 @@ async function main() {
           endTime: '14:00',
           type: 'SPORTS',
           audience: ['SUPER_ADMIN', 'MANAGER', 'ACCOUNTANT', 'TEACHER'],
-          createdById: admin.id,
+          createdById: superAdmin.id,
         },
         {
           title: 'Parent-Teacher Meeting (PTM)',
-          description: 'Term 2 progress review for Nursery to Class 12.',
+          description: 'Term 2 progress review for Nursery to Class 10.',
           date: dayjs().add(16, 'day').toDate(),
           startTime: '09:30',
           endTime: '13:00',
           type: 'MEETING',
           audience: ['SUPER_ADMIN', 'MANAGER', 'TEACHER'],
-          createdById: admin.id,
+          createdById: superAdmin.id,
         },
         {
           title: 'Winter Vacation Begins',
@@ -599,7 +616,7 @@ async function main() {
           date: dayjs().add(23, 'day').toDate(),
           type: 'HOLIDAY',
           audience: ['SUPER_ADMIN', 'MANAGER', 'ACCOUNTANT', 'TEACHER'],
-          createdById: admin.id,
+          createdById: superAdmin.id,
         },
       ],
     });
@@ -610,13 +627,13 @@ async function main() {
           title: 'Fee Submission Reminder for December 2026',
           body: 'Please ensure all pending monthly fee invoices are settled by the 10th of the month to avoid late fine.',
           audienceRoles: ['SUPER_ADMIN', 'MANAGER', 'ACCOUNTANT'],
-          postedById: admin.id,
+          postedById: superAdmin.id,
         },
         {
           title: 'Lesson Plan Submission for Next Term',
           body: 'All teaching faculty are requested to submit term lesson plans to the Manager office by Friday.',
           audienceRoles: ['SUPER_ADMIN', 'MANAGER', 'TEACHER'],
-          postedById: admin.id,
+          postedById: superAdmin.id,
         },
       ],
     });
@@ -625,7 +642,6 @@ async function main() {
   // 14. Sample Expense
   const existingExpenses = await prisma.expense.count();
   if (existingExpenses === 0) {
-    const accountant = usersByEmail['accounts@kamlavidyamandir.local'];
     await prisma.expense.createMany({
       data: [
         {
@@ -635,7 +651,7 @@ async function main() {
           description: 'Monthly electricity bill for main building and labs',
           paidMode: 'BANK',
           reference: 'NEFT-88231',
-          createdById: accountant.id,
+          createdById: superAdmin.id,
         },
         {
           category: 'Stationery & Printing',
@@ -644,91 +660,7 @@ async function main() {
           description: 'Exam answer sheets and office stationery',
           paidMode: 'UPI',
           reference: 'UPI-44512',
-          createdById: accountant.id,
-        },
-      ],
-    });
-  }
-
-  // 15. Sample Staff Tasks (including pending, overdue, and completed historical tasks)
-  const existingTasks = await prisma.task.count();
-  if (existingTasks === 0) {
-    const manager = usersByEmail['manager@kamlavidyamandir.local'];
-    const accountant = usersByEmail['accounts@kamlavidyamandir.local'];
-    const teacherUser = usersByEmail['teacher@kamlavidyamandir.local'];
-
-    await prisma.task.createMany({
-      data: [
-        {
-          userId: manager.id,
-          title: 'Review pending teacher leave applications',
-          category: 'ADMIN',
-          priority: 'HIGH',
-          dueDate: dayjs().endOf('day').toDate(),
-          dueTime: '15:30',
-          isCompleted: false,
-        },
-        {
-          userId: manager.id,
-          title: 'Call parents regarding Class 10 PTM schedule',
-          category: 'CALL',
-          priority: 'MEDIUM',
-          dueDate: dayjs().add(1, 'day').toDate(),
-          dueTime: '11:00',
-          isCompleted: false,
-        },
-        {
-          userId: manager.id,
-          title: 'Finalize Annual Sports Day circular',
-          category: 'EMAIL',
-          priority: 'MEDIUM',
-          dueDate: dayjs().subtract(3, 'day').toDate(),
-          isCompleted: true,
-          completedAt: dayjs().subtract(2, 'day').toDate(),
-        },
-        {
-          userId: accountant.id,
-          title: 'Follow up on overdue December tuition invoices',
-          category: 'FOLLOW_UP',
-          priority: 'HIGH',
-          dueDate: dayjs().subtract(1, 'day').toDate(),
-          isCompleted: false,
-        },
-        {
-          userId: accountant.id,
-          title: 'Reconcile UPI fee receipts with bank statement',
-          category: 'ADMIN',
-          priority: 'MEDIUM',
-          dueDate: dayjs().endOf('day').toDate(),
-          dueTime: '16:00',
-          isCompleted: false,
-        },
-        {
-          userId: accountant.id,
-          title: 'Prepare November salary payslips',
-          category: 'ADMIN',
-          priority: 'HIGH',
-          dueDate: dayjs().subtract(6, 'day').toDate(),
-          isCompleted: true,
-          completedAt: dayjs().subtract(5, 'day').toDate(),
-        },
-        {
-          userId: teacherUser.id,
-          title: 'Submit Class 5 Mathematics unit test marks',
-          category: 'ADMIN',
-          priority: 'HIGH',
-          dueDate: dayjs().endOf('day').toDate(),
-          dueTime: '14:00',
-          isCompleted: false,
-        },
-        {
-          userId: teacherUser.id,
-          title: 'Email syllabus sheet to Class 1 coordinator',
-          category: 'EMAIL',
-          priority: 'LOW',
-          dueDate: dayjs().subtract(4, 'day').toDate(),
-          isCompleted: true,
-          completedAt: dayjs().subtract(4, 'day').toDate(),
+          createdById: superAdmin.id,
         },
       ],
     });
