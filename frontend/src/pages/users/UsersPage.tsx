@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FiEdit2, FiPlus, FiTrash2 } from 'react-icons/fi';
+import { FiEdit2, FiEye, FiEyeOff, FiLock, FiPlus, FiTrash2 } from 'react-icons/fi';
 import { useAppDispatch, useAppSelector } from '@/connection/store';
 import {
   createUserThunk,
@@ -33,6 +33,7 @@ export function UsersPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<UserRole>(UserRole.TEACHER);
 
   useEffect(() => {
@@ -56,6 +57,7 @@ export function UsersPage() {
     setName('');
     setEmail('');
     setPassword('');
+    setShowPassword(false);
     setRole(UserRole.TEACHER);
     setModalOpen(true);
   };
@@ -65,6 +67,7 @@ export function UsersPage() {
     setName(u.name);
     setEmail(u.email);
     setPassword('');
+    setShowPassword(false);
     setRole(u.role);
     setModalOpen(true);
   };
@@ -259,9 +262,25 @@ export function UsersPage() {
             required={!editing}
           >
             <Input
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              placeholder={editing ? 'Enter new password (optional)' : 'Minimum 8 characters'}
+              leftIcon={<FiLock className="h-4 w-4" />}
+              rightElement={
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="rounded p-1 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? (
+                    <FiEyeOff className="h-4 w-4" />
+                  ) : (
+                    <FiEye className="h-4 w-4" />
+                  )}
+                </button>
+              }
             />
           </FormField>
           <FormField label="Role" required>

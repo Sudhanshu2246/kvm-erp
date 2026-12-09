@@ -89,6 +89,27 @@ export function SettingsPage() {
                 onChange={(e) => setForm({ ...form, schoolAddress: e.target.value })}
               />
             </FormField>
+            <FormField label="School Email">
+              <Input
+                disabled={!canEdit}
+                value={form.schoolEmail || ''}
+                onChange={(e) => setForm({ ...form, schoolEmail: e.target.value })}
+              />
+            </FormField>
+            <FormField label="School Website">
+              <Input
+                disabled={!canEdit}
+                value={form.schoolWebsite || ''}
+                onChange={(e) => setForm({ ...form, schoolWebsite: e.target.value })}
+              />
+            </FormField>
+            <FormField label="School Tagline / Motto" className="sm:col-span-2">
+              <Input
+                disabled={!canEdit}
+                value={form.schoolMotto || ''}
+                onChange={(e) => setForm({ ...form, schoolMotto: e.target.value })}
+              />
+            </FormField>
             <FormField label="Receipt Prefix">
               <Input
                 disabled={!canEdit}

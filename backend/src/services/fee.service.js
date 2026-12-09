@@ -633,9 +633,12 @@ export async function getReceiptPdf(paymentId) {
       },
       invoice: {
         include: {
+          academicYear: { select: { name: true } },
           items: { include: { feeHead: { select: { name: true } } } },
         },
       },
+      collectedBy: { select: { name: true } },
+      cancelledBy: { select: { name: true } },
     },
   });
   if (!payment) throw new ApiError(404, 'Receipt not found');
