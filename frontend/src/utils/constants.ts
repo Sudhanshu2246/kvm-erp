@@ -3,8 +3,39 @@ import { UserRole } from '@/types';
 export const SCHOOL_NAME = 'Kamla Vidya Mandir';
 export const SCHOOL_SUBTITLE = 'School Management System';
 
+const rawViteEnv = (
+  import.meta.env.VITE_ENV || (import.meta.env.PROD ? 'prod' : 'local')
+)
+  .trim()
+  .toLowerCase();
+
+export const APP_ENV: 'local' | 'prod' =
+  rawViteEnv === 'prod' ? 'prod' : 'local';
+
+const LOCAL_BACKEND_ORIGIN = (
+  import.meta.env.VITE_LOCAL_BACKEND_URL || 'http://localhost:5050'
+).replace(/\/+$/, '');
+
+const PROD_BACKEND_ORIGIN = (
+  import.meta.env.VITE_PROD_BACKEND_URL || 'https://kvm-erp-1vwh.onrender.com'
+).replace(/\/+$/, '');
+
+export const BACKEND_ORIGIN =
+  APP_ENV === 'prod' ? PROD_BACKEND_ORIGIN : LOCAL_BACKEND_ORIGIN;
+
 export const API_BASE_URL =
-  import.meta.env.VITE_API_URL || '/api/v1';
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? '/api/v1' : `${BACKEND_ORIGIN}/api/v1`);
+
+export function resolveMediaUrl(pathOrUrl?: string | null): string | undefined {
+  if (!pathOrUrl) return undefined;
+  if (/^https?:\/\//i.test(pathOrUrl) || pathOrUrl.startsWith('data:')) {
+    return pathOrUrl;
+  }
+  if (import.meta.env.DEV) return pathOrUrl;
+  const normalized = pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`;
+  return `${BACKEND_ORIGIN}${normalized}`;
+}
 
 export const ROLE_LABELS: Record<UserRole, string> = {
   SUPER_ADMIN: 'Super Admin',

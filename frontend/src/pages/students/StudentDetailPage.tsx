@@ -13,6 +13,7 @@ import { FileUpload } from '@/components/form';
 import { PageHeader } from '@/components/layout';
 import { useAuth } from '@/hooks';
 import { UserRole } from '@/types';
+import { resolveMediaUrl } from '@/utils/constants';
 import { formatCurrency, formatDate } from '@/utils/formatters';
 
 export function StudentDetailPage() {
@@ -278,7 +279,7 @@ export function StudentDetailPage() {
                     <p className="text-xs text-text-muted">{doc.fileName}</p>
                   </div>
                   <a
-                    href={doc.fileUrl}
+                    href={resolveMediaUrl(doc.fileUrl)}
                     target="_blank"
                     rel="noreferrer"
                     className="text-primary-700 hover:underline text-xs font-medium"

@@ -1,3 +1,4 @@
+import { resolveMediaUrl } from '@/utils/constants';
 import { classNames, getInitials } from '@/utils/helpers';
 
 export interface AvatarProps {
@@ -15,10 +16,11 @@ const SIZE_MAP = {
 };
 
 export function Avatar({ src, name, size = 'md', className }: AvatarProps) {
-  if (src) {
+  const resolvedSrc = resolveMediaUrl(src);
+  if (resolvedSrc) {
     return (
       <img
-        src={src}
+        src={resolvedSrc}
         alt={name}
         className={classNames(
           'rounded-full object-cover border-2 border-[#c7a45c]/70 shadow-sm shrink-0',
